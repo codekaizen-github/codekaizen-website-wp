@@ -6,5 +6,8 @@
  * Author: Missie Dawes
  */
 
-// Include Team Member custom post type
-require_once __DIR__ . '/../custom-post-types/team-member.php';
+// Include custom post types
+require_once __DIR__ . '/custom-post-types/team-member.php';
+
+// Include admin customizations
+require_once __DIR__ . '/admin-customizations/additional-user-fields.php';
