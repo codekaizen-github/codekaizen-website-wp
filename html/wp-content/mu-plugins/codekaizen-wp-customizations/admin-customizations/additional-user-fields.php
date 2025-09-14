@@ -10,6 +10,7 @@ function codekaizen_add_additional_team_member_fields($user) {
         'orderby' => 'title',
         'order' => 'ASC',
     ]);
+    $preview_description = get_user_meta($user->ID, 'preview_description', true);
     ?>
     <h3>Additional Team Member Info</h3>
     <table class="form-table">
@@ -42,6 +43,37 @@ function codekaizen_add_additional_team_member_fields($user) {
                 <span class="description">Select a Team Member post to link to this user.</span>
             </td>
         </tr>
+        <tr>
+            <th><label for="preview_description">Preview Description</label></th>
+            <td style="position:relative;">
+                <div style="max-width:500px;">
+                    <div style="float: right; color:white; margin-bottom: 0.5rem;">
+                        <span id="preview_description_count" style="padding: 0.25rem 0.5rem; border-radius: 20px; background-color: green;"></span>
+                    </div>
+                    <textarea name="preview_description" id="preview_description" rows="3" class="large-text" maxlength="150" oninput="updatePreviewDescCount()"><?php echo esc_textarea($preview_description); ?></textarea>
+                    <br />
+                    <span class="description">A short preview description (max 150 characters).</span>
+                </div>
+                <script type="text/javascript">
+                function updatePreviewDescCount() {
+                    var textarea = document.getElementById('preview_description');
+                    var countSpan = document.getElementById('preview_description_count');
+                    var max = 150;
+                    var current = textarea.value.length;
+                    countSpan.textContent = max - current;
+                    // if within 20 characters of limit, turn orange; if at limit, turn red
+                    if (current >= max) {
+                        countSpan.style.backgroundColor = 'red';
+                    } else if (current >= max - 20) {
+                        countSpan.style.backgroundColor = 'orange';
+                    } else {
+                        countSpan.style.backgroundColor = 'green';
+                    }
+                }
+                document.addEventListener('DOMContentLoaded', updatePreviewDescCount);
+                </script>
+            </td>
+        </tr>
     </table>
     <?php
 }
@@ -58,6 +90,9 @@ function codekaizen_save_additional_team_member_fields($user_id) {
     }
     if (isset($_POST['team_member_post_id'])) {
         update_user_meta($user_id, 'team_member_post_id', intval($_POST['team_member_post_id']));
+    }
+    if (isset($_POST['preview_description'])) {
+        update_user_meta($user_id, 'preview_description', mb_substr(sanitize_text_field($_POST['preview_description']), 0, 150));
     }
 }
 add_action('personal_options_update', 'codekaizen_save_additional_team_member_fields');
