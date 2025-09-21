@@ -132,4 +132,16 @@ add_action('graphql_register_types', function () {
             return intval(get_user_meta($user->userId, 'team_member_post_id', true));
         }
     ]);
+    register_graphql_field('User', 'team_member', [
+        'type' => 'TeamMember',
+        'description' => 'Associated Team Member post',
+        'resolve' => function ($user) {
+            $post_id = intval(get_user_meta($user->userId, 'team_member_post_id', true));
+            if ($post_id) {
+                $post =  get_post($post_id);
+                return new WPGraphQL\Model\Post($post);
+            }
+            return null;
+        }
+    ]);
 });
