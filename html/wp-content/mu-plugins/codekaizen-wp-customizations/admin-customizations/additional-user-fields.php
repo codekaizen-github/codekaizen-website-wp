@@ -118,33 +118,18 @@ add_action('graphql_register_types', function () {
             return get_user_meta($user->userId, 'github_user_id', true);
         }
     ]);
-    register_graphql_field('User', 'team_member_post_id', [
-        'type' => 'Int',
-        'description' => 'Team Member Post',
-        'resolve' => function ($user) {
-            return intval(get_user_meta($user->userId, 'team_member_post_id', true));
-        }
-    ]);
-    register_graphql_field('User', 'teamMemberPost', [
-        'type' => 'TeamMember',
-        'description' => 'The Team Member post object associated with the user',
-        'resolve' => function ($user) {
-            $post_id = get_user_meta($user->databaseId, 'team_member_post_id', true);
-            if ($post_id) {
-                $post = get_post($post_id);
-                if ($post && $post->post_type === 'team_member' && $post->post_status === 'publish') {
-                    // debug_log(__FILE__, __LINE__, 'Found team_member post', $post);
-                    return $post;
-                }
-            }
-            return null;
-        }
-    ]);
     register_graphql_field('User', 'preview_description', [
         'type' => 'String',
         'description' => 'Preview Description',
         'resolve' => function ($user) {
             return get_user_meta($user->userId, 'preview_description', true);
+        }
+    ]);
+    register_graphql_field('User', 'team_member_post_id', [
+        'type' => 'Int',
+        'description' => 'Team Member Post',
+        'resolve' => function ($user) {
+            return intval(get_user_meta($user->userId, 'team_member_post_id', true));
         }
     ]);
 });
