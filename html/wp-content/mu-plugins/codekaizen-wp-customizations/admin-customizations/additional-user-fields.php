@@ -1,6 +1,7 @@
 <?php
 
-function codekaizen_add_additional_team_member_fields($user) {
+function codekaizen_add_additional_team_member_fields($user)
+{
     $moniker = get_user_meta($user->ID, 'moniker', true);
     $github_user_id = get_user_meta($user->ID, 'github_user_id', true);
     $selected_team_member = get_user_meta($user->ID, 'team_member_post_id', true);
@@ -11,7 +12,7 @@ function codekaizen_add_additional_team_member_fields($user) {
         'order' => 'ASC',
     ]);
     $preview_description = get_user_meta($user->ID, 'preview_description', true);
-    ?>
+?>
     <h3>Additional Team Member Info</h3>
     <table class="form-table">
         <tr>
@@ -19,7 +20,7 @@ function codekaizen_add_additional_team_member_fields($user) {
             <td>
                 <input type="text" name="moniker" id="moniker" value="<?php echo esc_attr($moniker); ?>" class="regular-text" />
                 <br />
-                <span class="description">Enter a moniker or nickname for this user.</span>
+                <span class="description">Enter a role or nickname for this user.</span>
             </td>
         </tr>
         <tr>
@@ -31,7 +32,7 @@ function codekaizen_add_additional_team_member_fields($user) {
             </td>
         </tr>
         <tr>
-            <th><label for="team_member_post_id">Linked Team Member</label></th>
+            <th><label for="team_member_post_id">Team Member Post</label></th>
             <td>
                 <select name="team_member_post_id" id="team_member_post_id">
                     <option value="">— Select —</option>
@@ -55,32 +56,33 @@ function codekaizen_add_additional_team_member_fields($user) {
                     <span class="description">A short preview description (max 150 characters).</span>
                 </div>
                 <script type="text/javascript">
-                function updatePreviewDescCount() {
-                    var textarea = document.getElementById('preview_description');
-                    var countSpan = document.getElementById('preview_description_count');
-                    var max = 150;
-                    var current = textarea.value.length;
-                    countSpan.textContent = max - current;
-                    // if within 20 characters of limit, turn orange; if at limit, turn red
-                    if (current >= max) {
-                        countSpan.style.backgroundColor = 'red';
-                    } else if (current >= max - 20) {
-                        countSpan.style.backgroundColor = 'orange';
-                    } else {
-                        countSpan.style.backgroundColor = 'green';
+                    function updatePreviewDescCount() {
+                        var textarea = document.getElementById('preview_description');
+                        var countSpan = document.getElementById('preview_description_count');
+                        var max = 150;
+                        var current = textarea.value.length;
+                        countSpan.textContent = max - current;
+                        // if within 20 characters of limit, turn orange; if at limit, turn red
+                        if (current >= max) {
+                            countSpan.style.backgroundColor = 'red';
+                        } else if (current >= max - 20) {
+                            countSpan.style.backgroundColor = 'orange';
+                        } else {
+                            countSpan.style.backgroundColor = 'green';
+                        }
                     }
-                }
-                document.addEventListener('DOMContentLoaded', updatePreviewDescCount);
+                    document.addEventListener('DOMContentLoaded', updatePreviewDescCount);
                 </script>
             </td>
         </tr>
     </table>
-    <?php
+<?php
 }
 add_action('show_user_profile', 'codekaizen_add_additional_team_member_fields');
 add_action('edit_user_profile', 'codekaizen_add_additional_team_member_fields');
 
-function codekaizen_save_additional_team_member_fields($user_id) {
+function codekaizen_save_additional_team_member_fields($user_id)
+{
     if (!current_user_can('edit_user', $user_id)) return false;
     if (isset($_POST['moniker'])) {
         update_user_meta($user_id, 'moniker', sanitize_text_field($_POST['moniker']));
@@ -97,3 +99,52 @@ function codekaizen_save_additional_team_member_fields($user_id) {
 }
 add_action('personal_options_update', 'codekaizen_save_additional_team_member_fields');
 add_action('edit_user_profile_update', 'codekaizen_save_additional_team_member_fields');
+
+
+// register GraphQL fields for User
+add_action('graphql_register_types', function () {
+    // User fields
+    register_graphql_field('User', 'moniker', [
+        'type' => 'String',
+        'description' => 'User moniker or nickname',
+        'resolve' => function ($user) {
+            return get_user_meta($user->userId, 'moniker', true);
+        }
+    ]);
+    register_graphql_field('User', 'github_user_id', [
+        'type' => 'String',
+        'description' => 'GitHub User ID',
+        'resolve' => function ($user) {
+            return get_user_meta($user->userId, 'github_user_id', true);
+        }
+    ]);
+    register_graphql_field('User', 'team_member_post_id', [
+        'type' => 'Int',
+        'description' => 'Team Member Post',
+        'resolve' => function ($user) {
+            return intval(get_user_meta($user->userId, 'team_member_post_id', true));
+        }
+    ]);
+    register_graphql_field('User', 'teamMemberPost', [
+        'type' => 'TeamMember',
+        'description' => 'The Team Member post object associated with the user',
+        'resolve' => function ($user) {
+            $post_id = get_user_meta($user->databaseId, 'team_member_post_id', true);
+            if ($post_id) {
+                $post = get_post($post_id);
+                if ($post && $post->post_type === 'team_member' && $post->post_status === 'publish') {
+                    // debug_log(__FILE__, __LINE__, 'Found team_member post', $post);
+                    return $post;
+                }
+            }
+            return null;
+        }
+    ]);
+    register_graphql_field('User', 'preview_description', [
+        'type' => 'String',
+        'description' => 'Preview Description',
+        'resolve' => function ($user) {
+            return get_user_meta($user->userId, 'preview_description', true);
+        }
+    ]);
+});

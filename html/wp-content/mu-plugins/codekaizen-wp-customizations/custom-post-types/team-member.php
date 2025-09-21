@@ -24,6 +24,9 @@ add_action('init', function() {
         'supports' => array('title', 'editor', 'thumbnail', 'custom-fields'),
         'menu_icon' => 'dashicons-groups',
         'rewrite' => array('slug' => 'team-member'),
+        'show_in_graphql' => true,
+        'graphql_single_name' => 'TeamMember',
+        'graphql_plural_name' => 'TeamMembers',
     );
     register_post_type('team_member', $args);
 });
